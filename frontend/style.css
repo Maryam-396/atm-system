@@ -1,0 +1,436 @@
+/* ============================================================
+   Aurum Private Bank — ATM
+   Design language: a private-banking kiosk machined from dark
+   bronze-toned metal, with a warm ivory ledger screen and
+   antique-brass hardware. Serif display for identity + amounts,
+   a quiet grotesque for interface chrome, tabular mono for
+   account/card/transaction numbers — read like a vault combination,
+   not a SaaS dashboard.
+   ============================================================ */
+
+:root {
+  /* ---- ledger screen (ivory paper, warm ink) ---- */
+  --ink: #211d16;
+  --ink-soft: #6b6152;
+  --paper: #f4efe3;
+  --card: #fbf8f1;
+  --line: #e2d8c3;
+
+  /* ---- brass accent (restrained, not shiny-gold) ---- */
+  --brass: #a3793f;
+  --brass-dark: #7c5a2c;
+  --brass-soft: #efe2c8;
+
+  /* ---- status ---- */
+  --good: #3d6a4c;
+  --good-soft: #e6efe4;
+  --bad: #8a3a2c;
+  --bad-soft: #f5e6e0;
+
+  /* ---- shell (machined bronze-black casing) ---- */
+  --shell-1: #322a20;
+  --shell-2: #171310;
+  --shell-brass-edge: #8a6a3a;
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  font-family: var(--font-body);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 18% 8%, #3a2f22 0%, transparent 42%),
+    radial-gradient(circle at 88% 92%, #2a2318 0%, transparent 48%),
+    linear-gradient(160deg, #0c0a08 0%, #17130f 55%, #0c0a08 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  color: var(--ink);
+}
+
+.lobby {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.footnote {
+  color: #8c8067;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------------- ATM shell (machined bronze casing) ---------------- */
+
+.atm-shell {
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  background:
+    linear-gradient(165deg, var(--shell-1), var(--shell-2));
+  border-radius: 26px;
+  padding: 22px 22px 26px;
+  position: relative;
+  box-shadow:
+    0 40px 70px -24px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(163, 121, 63, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+
+/* faint brushed-metal edge highlight */
+.atm-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  padding: 1px;
+  background: linear-gradient(165deg, rgba(163, 121, 63, 0.45), transparent 30%, transparent 70%, rgba(163, 121, 63, 0.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.atm-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 6px 18px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #cba363, var(--brass-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 16px;
+  color: #1b1408;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.brand-name {
+  color: #ece4d3;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+.atm-body {
+  background: #050403;
+  border-radius: 17px;
+  padding: 14px;
+  box-shadow: 0 0 0 1px rgba(163, 121, 63, 0.12) inset;
+}
+
+.screen-frame {
+  background: #000;
+  border-radius: 11px;
+  padding: 10px;
+}
+
+.screen {
+  background: var(--paper);
+  border-radius: 7px;
+  min-height: 430px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* subtle glass-glare sweep across the screen, like a real ATM display
+   under lobby light — a single quiet gesture, not a decoration */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0%, transparent 16%, transparent 84%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+.card-slot {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.slot-label {
+  width: 130px;
+  height: 8px;
+  background: #000;
+  border-radius: 4px;
+  position: relative;
+  color: transparent;
+  box-shadow: 0 0 0 1px rgba(163, 121, 63, 0.15);
+}
+.slot-label::after {
+  content: "";
+  position: absolute;
+  inset: 2px 10px;
+  background: #241d13;
+  border-radius: 2px;
+}
+
+/* ---------------- Keypad ---------------- */
+
+.keypad {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.key {
+  padding: 13px 0;
+  border-radius: 10px;
+  border: none;
+  background: #241e16;
+  color: #e4dac4;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 3px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 0.05s ease, background 0.15s ease;
+}
+.key:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.4) inset; }
+.key:hover { background: #322920; }
+.key-clear, .key-back { font-family: var(--font-body); font-size: 12.5px; color: #a99a7c; }
+
+.keypad.hidden { display: none; }
+
+/* ---------------- Screen content ---------------- */
+
+.s-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin: 0 0 4px;
+}
+
+.s-heading {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  color: var(--ink);
+}
+
+.s-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+.s-sub { color: var(--ink-soft); font-size: 13.5px; line-height: 1.5; margin: -8px 0 4px; }
+
+/* Welcome */
+.welcome-logo {
+  width: 60px; height: 60px; border-radius: 14px;
+  background: linear-gradient(135deg, #cba363, var(--brass-dark));
+  display: flex; align-items: center; justify-content: center;
+  color: #1b1408; font-family: var(--font-display); font-weight: 700; font-style: italic;
+  font-size: 24px; margin: 22px auto 10px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 6px 16px -6px rgba(163,121,63,0.6);
+}
+.center-text { text-align: center; }
+
+.btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #b28a4c, var(--brass-dark));
+  color: #fbf3e2;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.05s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: #cabfa9; color: #8c8067; cursor: not-allowed; filter: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--brass-dark);
+  border: 1.5px solid var(--brass-soft);
+}
+.btn-ghost:hover { background: var(--brass-soft); }
+
+.btn-danger { background: linear-gradient(135deg, #a3493a, var(--bad)); }
+.btn-danger:hover { filter: brightness(1.08); }
+
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+/* Card list */
+.card-picker { display: flex; flex-direction: column; gap: 10px; }
+.card-pick {
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.card-pick:hover { border-color: var(--brass); background: var(--brass-soft); }
+.card-pick .num { font-family: var(--font-mono); font-weight: 600; font-size: 13.5px; letter-spacing: 0.02em; color: var(--ink); }
+.card-pick .sub { color: var(--ink-soft); font-size: 12.5px; margin-top: 3px; }
+
+/* PIN dots */
+.pin-dots { display: flex; gap: 14px; justify-content: center; margin: 24px 0; }
+.pin-dot {
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid var(--ink-soft);
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+.pin-dot.filled { background: var(--brass); border-color: var(--brass); }
+
+/* Account list / menu */
+.account-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+.account-card {
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+.account-card:hover { border-color: var(--brass); }
+.account-card .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+.account-card .type { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--brass-dark); }
+.account-card .no { font-family: var(--font-mono); color: var(--ink-soft); font-size: 12px; }
+.account-card .bal { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 5px; }
+.account-card.selected { border-color: var(--brass); box-shadow: 0 0 0 3px var(--brass-soft); }
+
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-item {
+  padding: 16px 12px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.menu-item:hover { border-color: var(--brass); background: var(--brass-soft); }
+.menu-item .ic { font-size: 21px; display: block; margin-bottom: 6px; }
+
+/* Amount input */
+.amount-display {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  text-align: center;
+  padding: 18px 8px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  margin: 6px 0 4px;
+}
+.amount-hint { text-align: center; color: var(--ink-soft); font-size: 12px; margin-top: -6px; }
+.quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.quick-amounts button {
+  padding: 9px 0; border-radius: 8px; border: 1.5px solid var(--line);
+  background: var(--card); font-family: var(--font-mono); font-weight: 600; font-size: 12.5px; cursor: pointer;
+  color: var(--ink);
+}
+.quick-amounts button:hover { border-color: var(--brass); color: var(--brass-dark); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+.field input {
+  padding: 12px 13px; border-radius: 9px; border: 1.5px solid var(--line);
+  font-size: 15px; font-family: var(--font-mono); background: var(--card); color: var(--ink);
+}
+.field input:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px var(--brass-soft); }
+
+/* Alerts */
+.alert {
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  font-family: var(--font-body);
+}
+.alert-bad { background: var(--bad-soft); color: var(--bad); }
+.alert-good { background: var(--good-soft); color: var(--good); }
+
+/* Receipt / result */
+.receipt {
+  background: var(--paper);
+  border: 1.5px dashed var(--line);
+  border-radius: 11px;
+  padding: 16px 16px 14px;
+}
+.receipt .r-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; color: var(--ink-soft); }
+.receipt .r-row b { color: var(--ink); font-weight: 700; font-family: var(--font-mono); font-size: 12.5px; }
+.receipt .r-big { font-family: var(--font-display); text-align: center; font-size: 28px; font-weight: 700; margin: 6px 0 10px; }
+.success-check {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--good-soft); color: var(--good);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin: 6px auto 12px;
+}
+
+/* Mini statement rows */
+.stmt-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.stmt-row:last-child { border-bottom: none; }
+.stmt-type { font-weight: 600; }
+.stmt-date { color: var(--ink-soft); font-size: 11px; font-family: var(--font-mono); }
+.stmt-amt { font-family: var(--font-mono); }
+.stmt-amt.pos { color: var(--good); font-weight: 700; }
+.stmt-amt.neg { color: var(--bad); font-weight: 700; }
+
+.footer-link {
+  text-align: center; margin-top: auto; padding-top: 10px;
+  color: var(--ink-soft); font-size: 12px; cursor: pointer; text-decoration: underline;
+}
+
+/* Loading dots */
+.loading-row { display: flex; gap: 6px; justify-content: center; padding: 24px 0; }
+.loading-row span {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--brass);
+  animation: bounce 1s infinite ease-in-out;
+}
+.loading-row span:nth-child(2) { animation-delay: 0.15s; }
+.loading-row span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media (max-width: 460px) {
+  .atm-shell { padding: 16px 14px 20px; border-radius: 22px; }
+  .screen { min-height: 400px; padding: 18px 14px; }
+}

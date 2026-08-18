@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurum Private Bank — ATM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+<div class="lobby">
+  <div class="atm-shell">
+    <div class="atm-brand">
+      <span class="brand-mark" aria-hidden="true">Au</span>
+      <span class="brand-name">Aurum Private Bank</span>
+    </div>
+
+    <div class="atm-body">
+      <!-- Screen -->
+      <div class="screen-frame">
+        <div class="screen" id="screen">
+          <!-- Screens are injected here by app.js -->
+        </div>
+      </div>
+
+      <!-- Card slot -->
+      <div class="card-slot">
+        <div class="slot-label">CARD</div>
+      </div>
+    </div>
+
+    <!-- Physical keypad, used for PIN entry -->
+    <div class="keypad" id="keypad">
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <button class="key key-clear" data-key="clear">Clear</button>
+      <button class="key" data-key="0">0</button>
+      <button class="key key-back" data-key="back">⌫</button>
+    </div>
+  </div>
+
+  <p class="footnote">Aurum Private Bank ATM Simulation — Node.js OOP backend · MySQL · Vanilla JS frontend</p>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
